@@ -90,8 +90,20 @@ class CoreTests(unittest.TestCase):
     def test_repeated_header_and_tools(self):
         result=normalize(pd.DataFrame([['Parent Item','Child Item','Value'],[P,C,'more tools Blue']],columns=['Parent Item','Child Item','Value']),'CSI')
         self.assertEqual(len(result),1)
-        self.assertEqual(result.iloc[0]['Value'],'Blue')
+        self.assertEqual(result.iloc[0]['Value'],'more tools Blue')
+    def test_preserves_literal_tools_text(self):
+        self.assertEqual(normalize(table([[P,C,'Find more tools here']]),'CSI').iloc[0]['Value'], 'Find more tools here')
+    def test_removes_only_html_controls(self):
+        html=f'<table id="productdata"><tr><th>Parent</th><th>Child</th><th>Value</th></tr><tr><td>{P}</td><td>{C}</td><td>Blue <a href="#">more tools</a> fabric</td></tr></table>'
+        self.assertEqual(parse_table(html,'productdata','CSI').iloc[0]['Value'], 'Blue fabric')
+    def test_reserved_attribute_names(self):
+        f=pd.DataFrame([[P,C,'literal','second']],columns=['Parent','Child','Rows','Rows_value'])
+        result=reconcile(f,f)
+        self.assertEqual(result.iloc[0]['CSI_Rows'],1)
+        self.assertEqual(result.iloc[0]['CSI_Rows_value'],'literal')
+        self.assertEqual(result.iloc[0]['CSI_Rows_value_value'],'second')
     def test_unsupported_extension(self):
         with self.assertRaises(DataError): load_table('data.txt','CSI')
 
 if __name__=='__main__': unittest.main()
+

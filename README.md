@@ -61,3 +61,8 @@ Tests cover malformed and empty inputs, duplicate keys, leading zeros, formula-l
 ## Privacy
 
 Only fictional examples belong in this repository. Local reports, logs, environments and configuration files are ignored by Git. The private application is maintained separately; this project has an independent history.
+
+
+## Input fidelity
+
+Literal `more tools` text is preserved in CSV/XLSX and ordinary HTML cell content. Only dedicated HTML links/buttons whose complete label is `more tools` are removed. Source attributes colliding with generated count columns receive a deterministic `_value` suffix in the comparison sheet; the normalized source sheets keep their original headers.

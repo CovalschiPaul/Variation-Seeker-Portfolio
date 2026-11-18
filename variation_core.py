@@ -49,7 +49,7 @@ def clean_frame(frame):
     if frame.columns.duplicated().any():
         raise DataError('Duplicate column names after normalization.')
     for col in frame:
-        frame[col] = frame[col].map(lambda x: ILLEGAL.sub('', str(x)).replace('more tools', '').strip())
+        frame[col] = frame[col].map(lambda x: ILLEGAL.sub('', str(x)).strip())
     return frame
 
 
@@ -79,6 +79,10 @@ def parse_table(html, table_id, source):
     tables = root.xpath('//table[@id=$table_id]', table_id=table_id)
     if not tables:
         raise DataError(f'{source}: expected table {table_id!r} not found; check login or page format.')
+    # Remove only dedicated HTML controls, never substrings of product values.
+    for control in tables[0].xpath('.//a | .//button'):
+        if ' '.join(control.text_content().split()).casefold() == 'more tools':
+            control.drop_tree()
     try:
         serialized = lxml_html.tostring(tables[0], encoding='unicode')
         schema = pd.read_html(io.StringIO(serialized), keep_default_na=False, flavor='lxml')[0]
@@ -105,14 +109,23 @@ def load_table(path, source):
 def summarize(frame, source):
     frame = normalize(frame, source)
     columns = [c for c in frame if c not in KEYS]
+    # Reserve the count label and disambiguate all source attributes consistently.
+    used = {f'{source}_Rows'}
+    names = {}
+    for column in columns:
+        label = f'{source}_{column}'
+        while label in used:
+            label += '_value'
+        used.add(label)
+        names[column] = label
     if frame.empty:
-        return pd.DataFrame(columns=KEYS + [f'{source}_{c}' for c in columns] + [f'{source}_Rows'])
+        return pd.DataFrame(columns=KEYS + [names[c] for c in columns] + [f'{source}_Rows'])
     grouped = frame.groupby(KEYS, sort=False, dropna=False)
     counts = grouped.size().rename(f'{source}_Rows')
     if columns:
         # Keep every distinct value while preventing a many-to-many row explosion.
         values = grouped[columns].agg(lambda s: ' | '.join(dict.fromkeys(v for v in s if v)))
-        values.columns = [f'{source}_{c}' for c in columns]
+        values.columns = [names[c] for c in columns]
         return values.join(counts).reset_index()
     return counts.reset_index()
 
@@ -174,3 +187,4 @@ def export_result(result, output, overwrite=False):
         if os.path.exists(temporary):
             os.unlink(temporary)
     return output
+
