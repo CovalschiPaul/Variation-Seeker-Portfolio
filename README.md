@@ -27,7 +27,7 @@ The second command runs without a display. The third opens the desktop app with 
 | Same key with conflicting attributes | One comparison row, joined distinct values, review flag |
 | Numeric identifier beginning with zeros | Preserved as text |
 
-The sample produces **six relationship pairs**: three in both sources, two CSI-only, and one RTIP-only. One pair is flagged for conflicting source rows. The new Summary sheet makes these reconciliation results visible without requiring the reviewer to inspect formulas or filters. CSI and RTIP are labels for the two input formats here, not live integrations.
+The sample produces **six relationship pairs**: three in both sources, two CSI-only, and one RTIP-only. One pair is flagged for conflicting source rows. The Summary sheet makes these results visible without requiring the reviewer to inspect formulas or filters. The latest successful GitHub Actions run also publishes the synthetic demonstration workbook as a downloadable artifact. CSI and RTIP are labels for the two input formats here, not live integrations.
 
 ## Workbook
 
