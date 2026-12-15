@@ -159,7 +159,8 @@ def export_result(result, output, overwrite=False):
         ('Input errors', len(result.errors)),
     ], columns=['Metric', 'Value'])
     frames = {
-        'Summary': summary,
+        # Keep the original CSI sheet first for compatibility with tools that
+        # read the first worksheet by default.
         'CSI Output': normalize(result.csi, 'CSI'),
         'RTIP_Output': normalize(result.rtip, 'RTIP'),
         'Final Data': final_data,
@@ -171,6 +172,7 @@ def export_result(result, output, overwrite=False):
             ],
             columns=['Setting', 'Value'],
         ),
+        'Summary': summary,
     }
     for name, frame in frames.items():
         if len(frame) > 1_048_575 or len(frame.columns) > 16_384:

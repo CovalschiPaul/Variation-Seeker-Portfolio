@@ -31,8 +31,8 @@ The sample produces **six relationship pairs**: three in both sources, two CSI-o
 
 ## Workbook
 
-- **Summary** — source record totals, unique relationship pairs, match-status counts, review-required pairs and input errors.
 - **CSI Output / RTIP_Output** — normalized source records, retaining conflicting rows.
+- **Summary** — source record totals, unique relationship pairs, match-status counts, review-required pairs and input errors.
 - **Final Data** — explicit parent-and-child outer join, source-prefixed attributes, match status, source row counts and review flags.
 - **Errors** — consistent error-report schema (empty for successful offline runs).
 - **Run Info** — mode and interpretation notes.

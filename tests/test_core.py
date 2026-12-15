@@ -62,7 +62,7 @@ class CoreTests(unittest.TestCase):
             path=Path(folder)/'out.xlsx'
             export_result(Result(csi=table([[P,C,'=1+1']])),path)
             wb=load_workbook(path)
-            self.assertEqual(wb.sheetnames,['Summary','CSI Output','RTIP_Output','Final Data','Errors','Run Info'])
+            self.assertEqual(wb.sheetnames,['CSI Output','RTIP_Output','Final Data','Errors','Run Info','Summary'])
             summary = {row[0]: row[1] for row in wb['Summary'].iter_rows(min_row=2, values_only=True)}
             self.assertEqual(summary['Unique relationship pairs'], 1)
             self.assertEqual(summary['CSI-only pairs'], 1)
