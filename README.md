@@ -27,10 +27,11 @@ The second command runs without a display. The third opens the desktop app with 
 | Same key with conflicting attributes | One comparison row, joined distinct values, review flag |
 | Numeric identifier beginning with zeros | Preserved as text |
 
-The sample produces **six relationship pairs**: three in both sources, two CSI-only, and one RTIP-only. One pair is flagged for conflicting source rows. CSI and RTIP are labels for the two input formats here, not live integrations.
+The sample produces **six relationship pairs**: three in both sources, two CSI-only, and one RTIP-only. One pair is flagged for conflicting source rows. The new Summary sheet makes these reconciliation results visible without requiring the reviewer to inspect formulas or filters. CSI and RTIP are labels for the two input formats here, not live integrations.
 
 ## Workbook
 
+- **Summary** — source record totals, unique relationship pairs, match-status counts, review-required pairs and input errors.
 - **CSI Output / RTIP_Output** — normalized source records, retaining conflicting rows.
 - **Final Data** — explicit parent-and-child outer join, source-prefixed attributes, match status, source row counts and review flags.
 - **Errors** — consistent error-report schema (empty for successful offline runs).

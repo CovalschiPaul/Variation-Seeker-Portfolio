@@ -146,11 +146,32 @@ def export_result(result, output, overwrite=False):
         raise DataError('Output must have the .xlsx extension.')
     if output.exists() and not overwrite:
         raise DataError(f'Output already exists: {output}. Choose another path or allow overwrite.')
-    frames = {'CSI Output': normalize(result.csi, 'CSI'), 'RTIP_Output': normalize(result.rtip, 'RTIP'),
-              'Final Data': reconcile(result.csi, result.rtip),
-              'Errors': pd.DataFrame(result.errors, columns=ERROR_COLUMNS),
-              'Run Info': pd.DataFrame(list(result.metadata.items()) + [('Error count', len(result.errors)),
-                 ('Interpretation', 'Source-only means absent from retrieved data, not proof of a missing live relationship.')], columns=['Setting', 'Value'])}
+    final_data = reconcile(result.csi, result.rtip)
+    status_counts = final_data['Match Status'].value_counts()
+    summary = pd.DataFrame([
+        ('CSI source records', len(result.csi)),
+        ('RTIP source records', len(result.rtip)),
+        ('Unique relationship pairs', len(final_data)),
+        ('Present in both sources', int(status_counts.get('Both sources', 0))),
+        ('CSI-only pairs', int(status_counts.get('CSI only', 0))),
+        ('RTIP-only pairs', int(status_counts.get('RTIP only', 0))),
+        ('Pairs requiring review', int(final_data['Review Required'].ne('').sum())),
+        ('Input errors', len(result.errors)),
+    ], columns=['Metric', 'Value'])
+    frames = {
+        'Summary': summary,
+        'CSI Output': normalize(result.csi, 'CSI'),
+        'RTIP_Output': normalize(result.rtip, 'RTIP'),
+        'Final Data': final_data,
+        'Errors': pd.DataFrame(result.errors, columns=ERROR_COLUMNS),
+        'Run Info': pd.DataFrame(
+            list(result.metadata.items()) + [
+                ('Error count', len(result.errors)),
+                ('Interpretation', 'Source-only means absent from retrieved data, not proof of a missing live relationship.'),
+            ],
+            columns=['Setting', 'Value'],
+        ),
+    }
     for name, frame in frames.items():
         if len(frame) > 1_048_575 or len(frame.columns) > 16_384:
             raise DataError(f'{name} exceeds Excel worksheet limits. Split the input batch.')
